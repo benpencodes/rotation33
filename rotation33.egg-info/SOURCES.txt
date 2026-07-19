@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+rotation33.egg-info/PKG-INFO
+rotation33.egg-info/SOURCES.txt
+rotation33.egg-info/dependency_links.txt
+rotation33.egg-info/requires.txt
+rotation33.egg-info/top_level.txt
+tests/test_harness.py
