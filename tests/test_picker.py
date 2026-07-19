@@ -186,9 +186,21 @@ class TestInvariants:
     def test_matching_on_an_empty_pool_returns_empty(self):
         assert picker.matching([], affinity()) == []
 
-    def test_matching_drops_a_candidate_with_no_styles_at_all(self):
-        # No styles means no unmapped style and no positive weight: nothing to fit on.
-        assert picker.matching([candidate("bare", styles=())], affinity()) == []
+    def test_matching_keeps_a_candidate_with_no_styles_at_all(self):
+        # Unclassified, not disqualified. Dropping it would exclude the release
+        # from every mood forever with nothing on screen to explain it, which is
+        # the failure FR-18 exists to prevent. Real collections contain these.
+        bare = candidate("bare", styles=())
+
+        assert picker.matching([bare], affinity()) == [bare]
+
+    def test_a_styleless_candidate_fits_every_mood(self):
+        bare = candidate("bare", styles=())
+        picky = Affinity(weights={"Jazz": 1.0}, mapped_styles=frozenset({"Jazz", "Funk"}))
+        indifferent = Affinity(weights={}, mapped_styles=frozenset())
+
+        assert picker.matching([bare], picky) == [bare]
+        assert picker.matching([bare], indifferent) == [bare]
 
     def test_matching_treats_every_style_as_eligible_when_the_map_is_empty(self):
         # Before any mood is configured, nothing is mapped, so nothing is excluded.

@@ -65,11 +65,15 @@ class Affinity:
 def matching(candidates: Iterable[Candidate], affinity: Affinity) -> list[Candidate]:
     """Return the candidates that fit the mood, order preserved.
 
-    A candidate fits if any of its styles is unmapped (FR-18: an unmapped style is
-    eligible for every mood, so a release is never silently dropped because of a
-    tag nobody has classified yet), or if its best mapped style has affinity above
-    zero (FR-8, best-style-wins: one unrelated tag does not penalize a release
-    that also carries a great-fit one).
+    A candidate fits if it carries no styles at all, or if any of its styles is
+    unmapped (FR-18: an unmapped style is eligible for every mood, so a release is
+    never silently dropped because of a tag nobody has classified yet), or if its
+    best mapped style has affinity above zero (FR-8, best-style-wins: one
+    unrelated tag does not penalize a release that also carries a great-fit one).
+
+    The no-styles case is the same principle as the unmapped one: absence of
+    classification is not evidence of a poor fit, and the alternative is a record
+    that can never be recommended for any mood, with nothing on screen to say so.
 
     This is a hard filter, not a score. Fit and staleness are never blended, which
     keeps "why wasn't X picked" a two-step question: it failed the fit filter, or
@@ -80,6 +84,13 @@ def matching(candidates: Iterable[Candidate], affinity: Affinity) -> list[Candid
 
 def _fits(candidate: Candidate, affinity: Affinity) -> bool:
     styles = candidate.styles
+    if not styles:
+        # A release Discogs carries no style tags for is unclassified, not
+        # disqualified. Without this branch both `any()` calls below are False
+        # and the release is silently excluded from every mood forever, which is
+        # the exact failure FR-18 exists to prevent. Real collections contain
+        # these: the captured fixture has two.
+        return True
     if any(style not in affinity.mapped_styles for style in styles):
         return True
     return any(affinity.weights.get(style, 0.0) > 0.0 for style in styles)

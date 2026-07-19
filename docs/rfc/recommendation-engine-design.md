@@ -110,6 +110,22 @@ Surfacing unmapped styles for review (FR-18) is derived on demand by the UI (a
 diff of the styles present in the collection against the affinity map keys), not
 written during sync.
 
+### Releases with no styles at all
+
+A release carrying an empty style list fits every mood, on the same principle:
+absence of classification is not evidence of a poor fit.
+
+This needs stating separately because it does not fall out of the unmapped rule.
+"Any style is unmapped" and "any style has positive affinity" are both vacuously
+false over an empty list, so the natural implementation of the two rules above
+excludes such a release from every mood, permanently, with nothing on screen to
+explain it. That is precisely the outcome FR-18 exists to prevent, arrived at by
+a different route.
+
+These are not hypothetical. Discogs leaves `styles` empty on some releases, and
+the captured collection fixture contains two — both owned pressings of the same
+album, which without this rule could never be recommended.
+
 ### Multi-style resolution
 
 A release's fit for a mood is the best of its styles for that mood
@@ -124,8 +140,12 @@ is still a great fit, and is not penalized for the unrelated tag (FR-8).
 1. Keep a candidate if it fits the mood. A release fits if its best-matching
    style has positive affinity for the mood (best-matching is the maximum mapped
    affinity across its styles), or if any of its styles is unmapped (FR-18,
-   eligible everywhere). "Fits at all" is the line; there is no separate tunable
-   threshold.
+   eligible everywhere), or if it carries no styles at all. "Fits at all" is the
+   line; there is no separate tunable threshold.
+
+   The empty-style-list case must be an explicit branch, not an emergent
+   property: both preceding conditions are vacuously false over an empty list,
+   so without it an unclassified release is excluded from every mood forever.
 
 `draw(candidates, count, rng)`, over the fit pool the facade passes in after its
 own recency and session exclusion:
